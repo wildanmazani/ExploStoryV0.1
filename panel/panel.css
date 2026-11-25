@@ -1,4 +1,5 @@
 /* ExploStory Panel: the game's colours (dark wood, gold, cream) and fonts */
+[hidden] { display: none !important; }
 @font-face { font-family: "Pixelify"; src: url("../assets/fonts/pixelify-sans-latin-700-normal.woff2") format("woff2"); font-weight: 700; }
 @font-face { font-family: "Lexend"; src: url("../assets/fonts/lexend-latin-400-normal.woff2") format("woff2"); font-weight: 400; }
 @font-face { font-family: "Lexend"; src: url("../assets/fonts/lexend-latin-700-normal.woff2") format("woff2"); font-weight: 700; }
