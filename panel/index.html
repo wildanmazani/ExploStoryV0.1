@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>ExploStory Panel</title>
+  <link rel="icon" href="../assets/icons/mahkota.png">
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="./"><img src="../assets/ui/logo_explostory.png" alt="ExploStory"><span>PANEL</span></a>
+    <div class="top-right">
+      <button class="chip" id="lang" type="button">EN</button>
+      <span class="who" id="who"></span>
+      <button class="btn ghost small" id="logout" type="button" hidden>Log Keluar</button>
+    </div>
+  </header>
+  <nav class="tabs" id="tabs" hidden></nav>
+  <main id="app"><p class="muted center pad">…</p></main>
+  <div id="toasts"></div>
+  <div id="modal" class="modal" hidden></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="panel.js"></script>
+</body>
+</html>
