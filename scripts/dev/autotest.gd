@@ -531,15 +531,21 @@ func _run() -> void:
 	Game.goto("register")
 	await wait_screen("register")
 	await shot("register")
-	# teacher accounts are "akan datang": the GURU box says so and stays on Pelajar
+	# teachers sign up on the Panel: the GURU box points there and stays on Pelajar
 	var guru := find_button(hosted(), "GURU")
 	guru.button_pressed = true
 	guru.pressed.emit()
 	await wait(0.5)
-	await shot("register_guru_akan_datang")
+	await shot("register_guru_panel")
 	if guru.button_pressed or hosted()._role != "student":
-		_fail("GURU should stay unpicked while teacher accounts are coming soon")
+		_fail("GURU should stay unpicked: teachers sign up on the Panel")
 		return
+	var back := find_button(Main.overlay_root(), "Kembali")  # do not open the browser
+	if back == null:
+		_fail("GURU should ask to open the Panel")
+		return
+	back.pressed.emit()
+	await wait(0.3)
 	Game.goto("login")
 	await wait_screen("login")
 	hosted()._start_guest()

@@ -209,6 +209,11 @@ func _site() -> String:
 	return "https://explostory.com/"
 
 
+## The Panel for teachers, parents and the admin (panel/), next to the game.
+func panel_url() -> String:
+	return _site().get_base_dir() + "/panel/"
+
+
 ## The reset link opens the page as ...#access_token=...&type=recovery (or
 ## #error=... when it has expired). Read it once and clear it from the
 ## address bar, so a reload does not ask again.

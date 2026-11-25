@@ -4,6 +4,9 @@ extends "res://scripts/ui/modal.gd"
 ## profile picture is the head of the outfit being worn. Skins are Alif's
 ## outfits (data/skins.json), bought with syiling and worn in the world.
 ## Kawan: the friends list (online accounts), and adding a friend by Player ID.
+## Kelas: join a teacher's class by its 6-digit code, and make a one-time
+## Kod Ibu Bapa so a parent can follow progress on the Panel
+## (supabase/patch_panel.sql, panel/).
 
 const SkinCard = preload("res://scripts/ui/skin_card.gd")
 
@@ -26,8 +29,8 @@ func _init() -> void:
 func _build() -> void:
 	var top := UI.hbox(8)
 	_tab_row = UI.hbox(8)
-	for i in 3:
-		var b := UI.button(["Profil", "Kedai Skin", "Kawan"][i], "", 200)
+	for i in 4:
+		var b := UI.button(["Profil", "Kedai Skin", "Kawan", "Kelas"][i], "", 200)
 		b.pressed.connect(_show.bind(i))
 		_tab_row.add_child(b)
 	top.add_child(_tab_row)
@@ -74,8 +77,10 @@ func _show(i: int) -> void:
 		_profile()
 	elif i == 1:
 		_shop()
-	else:
+	elif i == 2:
 		_friends()
+	else:
+		_class_tab()
 
 
 ## walking-south frames of a skin, for previews
@@ -327,6 +332,136 @@ func _friend_row(f: Dictionary) -> Control:
 		r.add_child(UI.label(tr("menunggu") if st == "outgoing" else tr("mahu berkawan"), "Small"))
 	card.add_child(r)
 	return card
+
+
+# ------------------------------------------------------------------ class & parent code
+var _class_list: VBoxContainer
+
+
+func _class_tab() -> void:
+	if not Backend.can_play_online():
+		var box := UI.panel("Slot")
+		var msg := UI.label(tr("Kelas & Kod Ibu Bapa perlukan akaun dalam talian."), "", true)
+		msg.custom_minimum_size.x = 900
+		box.add_child(msg)
+		_body.add_child(box)
+		return
+	var row := UI.hbox(24)
+	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+
+	# left: join a class with the teacher's code
+	var left := UI.panel("Slot")
+	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var lc := UI.vbox(12)
+	var lh := UI.hbox(10)
+	lh.add_child(UI.icon("res://assets/icons/sekolah.png", 40))
+	lh.add_child(UI.label("SERTAI KELAS", "Heading"))
+	lc.add_child(lh)
+	var join_row := UI.hbox(10)
+	var code := LineEdit.new()
+	code.placeholder_text = tr("Kod kelas (6 nombor)")
+	code.set_meta("typing_label", "Kod kelas")
+	code.max_length = 6
+	code.custom_minimum_size.x = 280
+	join_row.add_child(code)
+	var join := UI.button("Sertai", "Blue")
+	join_row.add_child(join)
+	lc.add_child(join_row)
+	var status := UI.label("", "Small", true)
+	lc.add_child(status)
+	_class_list = UI.vbox(8)
+	lc.add_child(_class_list)
+	left.add_child(lc)
+	row.add_child(left)
+	join.pressed.connect(func():
+		if code.text.strip_edges().length() != 6:
+			status.text = tr("Kod kelas ada 6 nombor.")
+			return
+		join.disabled = true
+		var r := await Backend.db_call("join_class", {"p_code": code.text.strip_edges()})
+		join.disabled = false
+		if not is_instance_valid(status):
+			return
+		var d: Dictionary = r["data"] if r["ok"] and r["data"] is Dictionary else {}
+		var st := str(d.get("status", "error"))
+		if st == "ok":
+			code.text = ""
+			Sfx.play("chime", -6.0)
+			status.text = tr("Berjaya sertai %s!") % str(d.get("name", ""))
+		else:
+			Sfx.play("bump")
+			status.text = tr({"already": "Kau sudah dalam kelas ini.", "notfound": "Kod tidak dijumpai. Semak dengan cikgu.",
+				"notstudent": "Akaun pelajar sahaja."}.get(st, "Gagal. Semak sambungan internet."))
+		_load_classes())
+	_load_classes()
+
+	# right: a one-time code for a parent
+	var right := UI.panel("Slot")
+	right.custom_minimum_size = Vector2(440, 0)
+	var rc := UI.vbox(12)
+	var rh := UI.hbox(10)
+	rh.add_child(UI.icon("res://assets/icons/kumpulan.png", 40))
+	rh.add_child(UI.label("KOD IBU BAPA", "Heading"))
+	rc.add_child(rh)
+	var note := UI.label(tr("Ibu bapa masukkan kod ini di laman Panel."), "Small", true)
+	note.custom_minimum_size.x = 400
+	rc.add_child(note)
+	var big := UI.label("------", "Heading")
+	big.add_theme_font_size_override("font_size", 56)
+	big.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	rc.add_child(big)
+	var valid := UI.label("", "Small")
+	valid.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	rc.add_child(valid)
+	var make := UI.button("Buat Kod", "Primary")
+	rc.add_child(make)
+	right.add_child(rc)
+	row.add_child(right)
+	make.pressed.connect(func():
+		make.disabled = true
+		var r := await Backend.db_call("make_parent_code")
+		if not is_instance_valid(big):
+			return
+		make.disabled = false
+		var d: Dictionary = r["data"] if r["ok"] and r["data"] is Dictionary else {}
+		if str(d.get("status", "")) == "ok":
+			big.text = str(d.get("code", ""))
+			valid.text = tr("Sah 24 jam · sekali guna")
+			Sfx.play("chime", -6.0)
+		else:
+			Sfx.play("bump")
+			Game.toast(tr("Akaun pelajar sahaja.") if str(d.get("status", "")) == "notstudent"
+				else tr("Gagal. Semak sambungan internet."), Color("ff9a8a")))
+	_body.add_child(row)
+
+
+func _load_classes() -> void:
+	var r := await Backend.db_call("my_classes")
+	if not is_instance_valid(_class_list):
+		return
+	for c in _class_list.get_children():
+		c.queue_free()
+	var list: Array = r["data"] if r["ok"] and r["data"] is Array else []
+	if list.is_empty():
+		_class_list.add_child(UI.label(tr("Belum sertai kelas. Minta kod daripada cikgu."), "Small", true))
+		return
+	for c in list:
+		var card := UI.panel("Slot")
+		var h := UI.hbox(10)
+		var col := UI.vbox(0)
+		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		col.add_child(UI.label(str(c.get("name", "")), "Heading"))
+		col.add_child(UI.label(tr("Cikgu: %s") % str(c.get("teacher", "")), "Small"))
+		h.add_child(col)
+		var leave := UI.button("Keluar")
+		leave.pressed.connect(func():
+			if not await Main.ask(tr("Keluar dari kelas %s?") % str(c.get("name", "")), "Keluar", "Batal"):
+				return
+			await Backend.db_call("leave_class", {"p_class_id": int(c.get("class_id", 0))})
+			_load_classes())
+		h.add_child(leave)
+		card.add_child(h)
+		_class_list.add_child(card)
 
 
 # ------------------------------------------------------------------ shop

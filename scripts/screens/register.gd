@@ -66,11 +66,12 @@ func _ready() -> void:
 	t.text = "GURU"
 	t.button_group = g
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	# teacher accounts (follow the class's progress) are not ready yet
+	# teachers (and parents) sign up on the Panel web page, not in the game
 	t.pressed.connect(func():
 		s.button_pressed = true
 		_role = "student"
-		Main.toast(tr("Akaun Guru akan datang! Guru boleh pantau prestasi pelajar.")))
+		if await Main.ask(tr("Guru & Ibu Bapa daftar di laman Panel."), "Buka Panel", "Kembali"):
+			OS.shell_open(Backend.panel_url()))
 	roles.add_child(t)
 	grid.add_child(roles)
 	col.add_child(grid)
