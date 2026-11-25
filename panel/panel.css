@@ -171,6 +171,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 /* ---------------------------------------------------------------- auth */
 .auth { max-width: 420px; margin: 24px auto; }
 .auth .card { padding: 24px; }
+.auth input, .auth select { width: 100%; }
 .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
 .seg button {
   font: 700 14px "Lexend", sans-serif; padding: 12px 8px; border-radius: 10px; cursor: pointer;
