@@ -119,6 +119,8 @@ func _err_text(r: Dictionary, fallback: String) -> String:
 	var d = r.get("data")
 	if d is Dictionary:
 		var m := str(d.get("msg", d.get("error_description", d.get("message", ""))))
+		if m.to_lower().contains("banned"):
+			return "Akaun disekat. Hubungi admin."
 		if m.to_lower().contains("invalid login"):
 			return "E-mel atau kata laluan tidak betul."
 		if m.to_lower().contains("already registered"):
@@ -409,7 +411,7 @@ func _do_push() -> void:
 	for z in s.get("zones", {}).keys():
 		var st: Dictionary = s["zones"][z]
 		if int(st.get("total", 0)) > 0:
-			rows.append({"user_id": user_id, "topic_id": "t4_b1_" + str(z),
+			rows.append({"user_id": user_id, "topic_id": "t4_b%s_%s" % [str(z).get_slice("_", 0), z],
 				"correct_answers": int(st.get("first_try", 0)), "incorrect_answers": int(st.get("retries", 0)),
 				"mastery_percentage": Game.mastery_percent(z)})
 	if rows.size() > 0:
