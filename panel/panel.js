@@ -211,7 +211,15 @@ async function boot() {
   $('#logout').onclick = async () => { await sb.auth.signOut(); location.hash = ''; location.reload(); };
 
   const cfg = await loadConfig();
+  // ?setup reopens the connect form (wrong URL or key saved on this computer)
+  if (new URLSearchParams(location.search).has('setup')) {
+    try { localStorage.removeItem('panel_cfg'); } catch (e) { /* ignore */ }
+    history.replaceState(null, '', location.pathname);
+    return setupView();
+  }
   if (!cfg.supabase_url || !cfg.supabase_anon_key) return setupView();
+  // only https://xxxx.supabase.co: a pasted .../rest/v1/ breaks every request
+  try { cfg.supabase_url = new URL(cfg.supabase_url.trim()).origin; } catch (e) { return setupView(); }
   sb = supabase.createClient(cfg.supabase_url, cfg.supabase_anon_key, { auth: { persistSession: true } });
 
   sb.auth.onAuthStateChange((ev) => { if (ev === 'PASSWORD_RECOVERY') newPasswordView(); });
