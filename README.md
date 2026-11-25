@@ -147,3 +147,22 @@ dimuat turun dari tab Actions (artifact `explostory-web`).
 
 Supabase (pilihan): tampal `supabase/schema.sql` dalam SQL Editor, kemudian isi
 `config/backend.json` (`supabase_url`, `supabase_anon_key`).
+
+## Panel (Admin, Guru, Ibu Bapa)
+
+Laman web `panel/` diterbitkan di `<laman game>/panel/` bersama versi web.
+
+1. Jalankan `supabase/patch_panel.sql` sekali dalam SQL Editor.
+2. Jadikan akaun anda admin (SQL Editor):
+   `update public.profiles set role = 'admin', approved = true where username = '<nama anda>';`
+3. Supabase -> Auth -> URL Configuration: tambah `<laman game>/panel/` dalam Redirect URLs
+   (pautan sahkan e-mel & tetapan semula kata laluan).
+
+- **Admin**: ringkasan, semua akaun (cari, CSV, tukar peranan, sekat, padam, reset/edit progres),
+  lulus Guru, semua kelas, pautan Ibu Bapa, maklum balas, log admin.
+- **Guru**: daftar di Panel (perlu kelulusan admin), cipta kelas -> kod 6 nombor.
+  Pelajar: game -> Profil -> Kelas -> Sertai Kelas.
+- **Ibu Bapa**: daftar di Panel. Anak: game -> Profil -> Kelas -> Buat Kod (24 jam, sekali guna).
+
+Uji di komputer: `python -m http.server` di folder projek, buka `http://localhost:8000/panel/`
+(isi URL & anon key bila diminta jika `config/backend.json` kosong).
