@@ -1,12 +1,15 @@
 name: Web export
 
-# Builds the Godot web version on every push and publishes it to GitHub Pages.
+# Builds and tests the Godot web version on every push and pull request.
+# Only `main` is published to GitHub Pages (explostory.com); every other
+# branch and pull request is tested and kept as a downloadable artifact.
 # One-time setup on GitHub: Settings -> Pages -> Source: "GitHub Actions".
-# The build is also attached to each run as a downloadable artifact.
 
 on:
   push:
     branches: [main, wildan-part]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -14,9 +17,11 @@ permissions:
   pages: write
   id-token: write
 
+# main: one deploy at a time, never cut off halfway.
+# other branches / PRs: a newer push cancels the older test run.
 concurrency:
-  group: pages
-  cancel-in-progress: true
+  group: ${{ github.ref == 'refs/heads/main' && 'pages' || format('test-{0}', github.ref) }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 env:
   GODOT_VERSION: 4.7.2
@@ -96,12 +101,14 @@ jobs:
           path: build/web
 
       - name: Upload Pages artifact
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:
           path: build/web
 
   deploy:
     needs: export
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
