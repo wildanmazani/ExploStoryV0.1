@@ -300,3 +300,19 @@ small, .namecell small { font-size: 13px; }
 /* cards side by side in a grid: no stacked-card offset, gap below the row */
 .kids > .card, .grid2 > .card { margin-top: 0; }
 .grid2 { margin-bottom: 16px; }
+
+/* ================================================================ fonts
+ * Pixelify made 2/3/Z hard to tell apart. Numbers and titles use Atkinson
+ * Hyperlegible (built so similar characters look different, already in the
+ * game); Pixelify stays only in the PANEL logo text. */
+@font-face { font-family: "Atkinson"; src: url("../assets/fonts/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2"); font-weight: 700; }
+@font-face { font-family: "Atkinson"; src: url("../assets/fonts/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2"); font-weight: 400; }
+h1, .px, .tile .n, .stat-row b, .code-big {
+  font-family: "Atkinson", "Lexend", sans-serif; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+h1 { font-size: 26px; letter-spacing: 1px; }
+.tile .n { font-size: 32px; line-height: 1.15; }
+.stat-row b { font-size: 20px; }
+.code-big { letter-spacing: 8px; }
+/* numbers: Lexend bold (plain 0, no slash); Atkinson stays for titles */
+.tile .n, .stat-row b, .code-big { font-family: "Lexend", sans-serif; font-weight: 700; }

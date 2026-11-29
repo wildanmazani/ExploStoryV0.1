@@ -88,7 +88,7 @@ jobs:
           cp -r panel build/web/panel
           mkdir -p build/web/config build/web/assets/fonts build/web/assets/icons build/web/assets/portraits build/web/assets/ui
           cp config/backend.json build/web/config/backend.json
-          cp assets/fonts/pixelify-sans-latin-700-normal.woff2 assets/fonts/lexend-latin-*.woff2 build/web/assets/fonts/
+          cp assets/fonts/pixelify-sans-latin-700-normal.woff2 assets/fonts/lexend-latin-*.woff2 assets/fonts/atkinson-hyperlegible-latin-*.woff2 build/web/assets/fonts/
           cp assets/icons/*.png build/web/assets/icons/
           cp assets/portraits/alif_*neutral.png build/web/assets/portraits/
           cp assets/ui/logo_explostory.png build/web/assets/ui/
