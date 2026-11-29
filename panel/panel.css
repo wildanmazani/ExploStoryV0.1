@@ -233,3 +233,70 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   h1 { font-size: 22px; }
   .modal { padding: 12px; }
 }
+
+/* ================================================================ readability pass
+ * (UI/UX rules: 4.5:1 text contrast, pixel font only at large sizes,
+ *  13px+ labels, 34px+ click targets, visible keyboard focus) */
+:root {
+  --green-tx: #1d6b35;
+  --blue-tx: #1f4f99;
+  --red-tx: #a12a21;
+  --gold-tx: #8a6500;
+  --line-dk: #cbb48c;
+}
+body { font-size: 15px; line-height: 1.5; }
+/* Pixelify stays for page titles and big numbers; small headings read better in Lexend */
+h2, h3, .section-t { font-family: "Lexend", sans-serif; font-weight: 700; letter-spacing: 0; }
+h2 { font-size: 19px; }
+h3 { font-size: 16px; }
+.section-t { font-size: 14px; text-transform: uppercase; letter-spacing: .6px; color: var(--ink-2); margin: 22px 0 10px; }
+.group-t { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: var(--ink-2); margin: 4px 0 8px; }
+
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+input:focus-visible, select:focus-visible { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-bg); }
+
+.tabs button { opacity: .85; padding: 13px 14px; }
+.btn.small { padding: 6px 12px; font-size: 13px; min-height: 34px; }
+.btn { transition: filter .15s, background-color .15s; }
+
+/* tiles */
+.tiles { margin-bottom: 18px; }
+.tile .k { font-size: 12.5px; letter-spacing: .3px; line-height: 1.3; margin-top: 2px; }
+.tile .n { font-size: 32px; }
+
+/* tables: bigger header, zebra rows, roomier cells */
+th { font-size: 12.5px; letter-spacing: .3px; padding: 11px 12px; }
+td { padding: 10px 12px; }
+tbody tr:nth-child(even) td { background: #fffcf6; }
+tr.click:hover td { background: #fff1cc; }
+small, .namecell small { font-size: 13px; }
+
+/* tags: darker text on the light fills */
+.tag { font-size: 12px; padding: 3px 9px; }
+.tag.student { color: var(--blue-tx); }
+.tag.teacher, .tag.green { color: var(--green-tx); }
+.tag.red { color: var(--red-tx); }
+.tag.pending, .tag.warn { color: #6e4f00; }
+.ok { color: var(--green-tx); }
+.no { color: var(--red-tx); }
+
+/* zone dots: empty = outline, in progress = gold, done = green, with a count */
+.dots { gap: 4px; align-items: center; flex-wrap: nowrap; }
+.dot { width: 16px; height: 16px; background: transparent; border: 2px solid var(--line-dk); }
+.dot.done { background: var(--green); border-color: var(--green); }
+.dot.going { background: var(--gold); border-color: var(--gold-dk); }
+.dots .cnt { font-size: 13px; font-weight: 700; color: var(--ink-2); margin-left: 6px; font-variant-numeric: tabular-nums; }
+
+.meter { height: 12px; }
+.stat-row b { font-family: "Lexend", sans-serif; font-weight: 700; font-size: 19px; }
+.stat-row span { font-size: 12.5px; }
+
+/* chart summary line */
+.chart-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
+.chart-head .muted { font-size: 14px; }
+.bars-x { font-size: 12.5px; }
+
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+/* cards side by side in a grid: no stacked-card offset, gap below the row */
+.kids > .card, .grid2 > .card { margin-top: 0; }
+.grid2 { margin-bottom: 16px; }

@@ -118,7 +118,7 @@ function zoneDots(zones, no) {
     const z = zoneOf(zones, id);
     const cls = z.done ? 'done' : Number(z.total) > 0 ? 'going' : '';
     return h('span', { class: `dot ${cls}`, title: `${id.replace('_', '.')} ${ZONES[id]}` });
-  }));
+  }), h('span', { class: 'cnt' }, `${zonesDone(zones, no)}/${CHAPTERS[no].zones.length}`));
 }
 function zonesDone(zones, no) { return CHAPTERS[no].zones.filter((id) => zoneOf(zones, id).done).length; }
 
@@ -386,31 +386,36 @@ function route() {
   });
 }
 
-const show = (...kids) => $('#app').replaceChildren(...kids);
+const show = (...kids) => $('#app').replaceChildren(...kids.flat(Infinity).filter((k) => k != null && k !== false));
 
 // ================================================================== ADMIN
 async function summaryView() {
   const s = await rpc('admin_summary');
   const tile = (n, k, cls = '') => h('div', { class: `tile ${cls}` }, h('div', { class: 'n' }, n ?? 0), h('div', { class: 'k' }, k));
   const max = Math.max(1, ...s.signups.map((d) => d.n));
+  const total30 = s.signups.reduce((a, d) => a + d.n, 0);
+  const group = (title, ...tiles) => [h('div', { class: 'group-t' }, title), h('div', { class: 'tiles' }, ...tiles)];
   show(
     h('div', { class: 'head' }, h('h1', {}, L('RINGKASAN', 'OVERVIEW'))),
-    h('div', { class: 'tiles' },
+    group(L('Akaun', 'Accounts'),
       tile(s.total, L('Jumlah Akaun', 'Total Accounts')),
       tile(s.students, L('Pelajar', 'Students'), 'blue'),
       tile(s.teachers, L('Guru', 'Teachers'), 'green'),
       tile(s.parents, L('Ibu Bapa', 'Parents')),
       tile(s.pending, L('Guru Menunggu', 'Teachers Pending'), s.pending ? 'red' : ''),
+      tile(s.banned, L('Disekat', 'Blocked'), s.banned ? 'red' : '')),
+    group(L('Aktiviti', 'Activity'),
       tile(s.new_7d, L('Baharu (7 hari)', 'New (7 days)'), 'green'),
       tile(s.active_7d, L('Aktif (7 hari)', 'Active (7 days)'), 'blue'),
-      tile(s.confirmed, L('E-mel Disahkan', 'E-mail Confirmed')),
+      tile(s.confirmed, L('E-mel Disahkan', 'E-mail Confirmed'))),
+    group(L('Pembelajaran', 'Learning'),
       tile(s.avg_level, L('Purata Level', 'Average Level')),
       tile(s.bab1_done, L('Tamat Bab 1', 'Finished Bab 1'), 'green'),
       tile(s.bab2_done, L('Tamat Bab 2', 'Finished Bab 2'), 'green'),
-      tile(s.classes, L('Kelas', 'Classes')),
-      tile(s.banned, L('Disekat', 'Blocked'), s.banned ? 'red' : '')),
+      tile(s.classes, L('Kelas', 'Classes'))),
     h('div', { class: 'card' },
-      h('h3', {}, L('Pendaftaran 30 Hari', 'Sign-ups, 30 Days')),
+      h('div', { class: 'chart-head' }, h('h3', {}, L('Pendaftaran 30 Hari', 'Sign-ups, 30 Days')),
+        h('span', { class: 'muted' }, L(`Jumlah ${total30} · tertinggi ${max} sehari`, `${total30} total · peak ${max} a day`))),
       h('div', { class: 'bars' }, s.signups.map((d) =>
         h('div', { style: `height:${(100 * d.n) / max}%`, title: `${fmtDate(d.day)}: ${d.n}` }))),
       h('div', { class: 'bars-x' }, h('span', {}, fmtDate(s.signups[0]?.day)), h('span', {}, L('Hari ini', 'Today')))),
@@ -426,7 +431,7 @@ const ACCOUNT_COLS = () => [
   { t: 'Username', v: (r) => r.username, csv: (r) => r.username, hidden: true },
   { t: L('E-mel', 'E-mail'), v: (r) => r.email, csv: (r) => r.email, hidden: true },
   { t: L('Peranan', 'Role'), v: (r) => roleTag(r.role, r.approved), csv: (r) => (r.role === 'teacher' && !r.approved ? 'pending' : r.role) },
-  { t: '✉', v: (r) => yes(r.confirmed), csv: (r) => (r.confirmed ? 'ya' : 'tidak') },
+  { t: L('E-mel Sah', 'E-mail OK'), v: (r) => yes(r.confirmed), csv: (r) => (r.confirmed ? 'ya' : 'tidak') },
   { t: L('Daftar', 'Joined'), v: (r) => fmtDate(r.created_at), csv: (r) => fmtDate(r.created_at) },
   { t: L('Log Masuk', 'Last Login'), v: (r) => ago(r.last_sign_in_at), csv: (r) => fmtTime(r.last_sign_in_at) },
   { t: 'Lvl', num: true, v: (r) => r.level, csv: (r) => r.level },
@@ -593,7 +598,7 @@ async function teachersView() {
       table([
         { t: L('Nama', 'Name'), v: (r) => h('b', {}, r.username) },
         { t: L('E-mel', 'E-mail'), v: (r) => r.email },
-        { t: '✉', v: (r) => yes(r.confirmed) },
+        { t: L('E-mel Sah', 'E-mail OK'), v: (r) => yes(r.confirmed) },
         { t: L('Daftar', 'Joined'), v: (r) => fmtDate(r.created_at) },
         { t: '', v: (r) => h('div', { class: 'row' },
           h('button', { class: 'btn small green', onclick: () => decide(r, true) }, '✓ ' + L('Lulus', 'Approve')),
@@ -671,7 +676,7 @@ async function feedbackView() {
     h('div', { class: 'grid2' },
       h('div', { class: 'card' }, h('h3', {}, L('Penilaian Game', 'Game Ratings')),
         h('div', { class: 'row', style: 'margin:8px 0' }, h('span', { class: 'px', style: 'font-size:40px' }, avg), h('span', { class: 'muted' }, `/ 5 · ${r.length} ` + L('penilaian', 'ratings'))),
-        count.map(([n, c]) => h('div', { class: 'row', style: 'flex-wrap:nowrap' }, h('span', { style: 'width:70px;color:var(--gold-dk)' }, stars(n)),
+        count.map(([n, c]) => h('div', { class: 'row', style: 'flex-wrap:nowrap' }, h('span', { style: 'width:70px;color:var(--gold-tx)' }, stars(n)),
           h('div', { class: 'meter grow' }, h('i', { style: `width:${(100 * c) / max}%;background:var(--gold-dk)` })), h('small', { style: 'width:30px' }, c)))),
       h('div', { class: 'card' }, h('h3', {}, L('Kempen Syiling', 'Coin Campaign')),
         h('p', {}, h('b', {}, d.kempen.filter((k) => k.kind === 'feedback').length), L(' maklum balas · ', ' feedback · '),
@@ -679,7 +684,7 @@ async function feedbackView() {
     h('div', { class: 'card' }, h('h3', { style: 'margin-bottom:10px' }, L('Komen Penilaian', 'Rating Comments')),
       table([
         { t: L('Tarikh', 'Date'), v: (x) => fmtTime(x.created_at) },
-        { t: '★', v: (x) => h('span', { style: 'color:var(--gold-dk)' }, stars(x.stars)) },
+        { t: '★', v: (x) => h('span', { style: 'color:var(--gold-tx)' }, stars(x.stars)) },
         { t: L('Komen', 'Comment'), v: (x) => x.comment || h('span', { class: 'muted' }, '–') },
         { t: L('Tempat', 'Where'), v: (x) => x.context || '' },
         { t: 'Bab', v: (x) => x.bab ?? '' },
@@ -807,11 +812,9 @@ async function parentView() {
     h('div', { class: 'stat-row' }, [['Level', k.level], ['EXP', k.exp], [L('Syiling', 'Coins'), k.coins]].map(([a, b]) => h('div', {}, h('b', {}, b), h('span', {}, a)))),
     Object.keys(CHAPTERS).map((no) => {
       const n = Number(no);
-      const done = zonesDone(k.zones, n);
-      const total = CHAPTERS[n].zones.length;
       return h('div', { style: 'margin:8px 0' },
         h('div', { class: 'row', style: 'justify-content:space-between' }, h('b', {}, `Bab ${n}`),
-          chapterDone(k, n) ? h('span', { class: 'tag green' }, '✓ ' + L('Tamat', 'Finished')) : h('small', { class: 'muted' }, `${done}/${total} ` + L('zon', 'zones'))),
+          chapterDone(k, n) ? h('span', { class: 'tag green' }, '✓ ' + L('Tamat', 'Finished')) : null),
         zoneDots(k.zones, n));
     }),
     h('div', { class: 'row', style: 'margin-top:12px' },
