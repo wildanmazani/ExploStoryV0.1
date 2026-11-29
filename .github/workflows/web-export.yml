@@ -94,34 +94,6 @@ jobs:
           cp assets/ui/logo_explostory.png build/web/assets/ui/
           test -f build/web/panel/index.html
 
-      # panel.explostory.com: the Panel at the site root of a second GitHub
-      # Pages repo (<owner>/explostory-panel). The Panel's ../assets and
-      # ../config paths resolve to /assets and /config there, so the same
-      # files work. Skipped until the PANEL_DEPLOY_TOKEN secret is added.
-      - name: Prepare the Panel site
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        env:
-          PANEL_DEPLOY_TOKEN: ${{ secrets.PANEL_DEPLOY_TOKEN }}
-        run: |
-          if [ -z "$PANEL_DEPLOY_TOKEN" ]; then
-            echo "No PANEL_DEPLOY_TOKEN: panel.explostory.com not updated"; exit 0
-          fi
-          mkdir -p build/panel-site
-          cp -r build/web/panel/. build/panel-site/
-          cp -r build/web/assets build/web/config build/panel-site/
-          echo "PANEL_READY=1" >> "$GITHUB_ENV"
-
-      - name: Publish the Panel to panel.explostory.com
-        if: env.PANEL_READY == '1'
-        uses: peaceiris/actions-gh-pages@v4
-        with:
-          personal_token: ${{ secrets.PANEL_DEPLOY_TOKEN }}
-          external_repository: ${{ github.repository_owner }}/explostory-panel
-          publish_branch: gh-pages
-          publish_dir: build/panel-site
-          cname: panel.explostory.com
-          force_orphan: true
-
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
